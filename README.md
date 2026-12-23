@@ -11,6 +11,13 @@ JDK 17 or newer and Maven 3.9.
     curl http://localhost:8080/health
     curl -X POST http://localhost:8080/simulations -d '{"scenario":"philosophers","strategy":"none"}'
 
+    curl http://localhost:8080/simulations/ID/state
+    curl http://localhost:8080/simulations/ID/stats
+    curl -X POST http://localhost:8080/simulations/ID/stop
+    curl -X POST http://localhost:8080/banker/check -d '{"allocation":[[0,1],[2,0]],"need":[[1,0],[0,1]],"available":[1,1]}'
+
+The safety check is also a placeholder for now: it always answers safe.
+
 Scenarios: philosophers, textbook1. Strategies: none, ordering, banker, detect.
 Runs are fake until the real workers are joined in.
 
