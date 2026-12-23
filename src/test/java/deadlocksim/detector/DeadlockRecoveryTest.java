@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import deadlocksim.allocator.ResourceStore;
 import deadlocksim.allocator.Snapshot;
@@ -11,9 +12,13 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.OptionalInt;
+import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 
@@ -47,6 +52,53 @@ class DeadlockRecoveryTest {
                 new int[][] {{1, 0}, {0, 1}, {0, 0}},
                 new int[][] {{0, 1}, {1, 0}, {1, 0}});
         assertEquals(OptionalInt.of(1), recovery(5, 2, 1).checkOnce());
+    }
+
+    @Test
+    void neverStopsAWorkerThatIsOnlyStuckBehindTheDeadlock() {
+        // P2 has the lowest priority and holds R2, but nobody is waiting for R2.
+        state = States.of(new int[] {0, 0, 0},
+                new int[][] {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}},
+                new int[][] {{0, 1, 0}, {1, 0, 0}, {1, 0, 0}});
+        assertEquals(OptionalInt.of(1), recovery(5, 2, 1).checkOnce());
+    }
+
+    @Test
+    void everyStopHelpsAndTheDeadlockAlwaysEnds() {
+        Random random = new Random(53);
+        for (int i = 0; i < 20_000; i++) {
+            state = States.random(random);
+            int workers = state.allocation().length;
+            DeadlockRecovery recovery = recovery(random.ints(workers, 0, 4).toArray());
+            int stops = 0;
+            List<Integer> stuck = new ReductionDetector().findDeadlocked(state);
+            while (!stuck.isEmpty()) {
+                int victim = recovery.checkOnce().getAsInt();
+                List<List<Integer>> arrows = CycleFinder.arrows(state);
+                assertTrue(stuck.stream().anyMatch(w -> arrows.get(w).contains(victim)),
+                        "nobody was waiting for P" + victim + " in state " + i);
+                state = States.without(state, victim);
+                stuck = new ReductionDetector().findDeadlocked(state);
+                assertTrue(++stops <= workers, "too many stops in state " + i);
+            }
+            assertEquals(OptionalInt.empty(), recovery.checkOnce());
+        }
+    }
+
+    @Test
+    @Timeout(20)
+    void keepsCheckingAfterAnError() throws Exception {
+        CountDownLatch stoppedOne = new CountDownLatch(1);
+        AtomicInteger calls = new AtomicInteger();
+        DeadlockRecovery recovery = new DeadlockRecovery(() -> {
+            if (calls.incrementAndGet() == 1) {
+                throw new IllegalStateException("test error, this line is expected");
+            }
+            return States.philosophers(3);
+        }, new ReductionDetector(), new int[] {1, 2, 3}, w -> stoppedOne.countDown(), 10);
+        recovery.start();
+        assertTrue(stoppedOne.await(5, TimeUnit.SECONDS), "the checker died after an error");
+        recovery.stop();
     }
 
     @Test

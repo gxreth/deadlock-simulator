@@ -1,7 +1,6 @@
 package deadlocksim.detector;
 
 import deadlocksim.allocator.Snapshot;
-import java.util.Arrays;
 import java.util.List;
 import java.util.OptionalInt;
 import java.util.function.IntConsumer;
@@ -11,9 +10,9 @@ import java.util.function.Supplier;
  * Looks for a deadlock every so often and breaks it by stopping one worker at a time.
  *
  * <p>The worker stopped is the stuck one with the lowest priority (smallest number; the
- * lowest worker number wins a tie). Only workers that hold something are considered,
- * because stopping one that holds nothing frees nothing. If one stop is not enough, the
- * next check stops another.
+ * lowest worker number wins a tie). Only workers in the circle are considered, because
+ * stopping one that is just queued behind it would not help. If one stop is not enough,
+ * the next check stops another.
  *
  * <p>To join it to a run:
  * <pre>
@@ -78,7 +77,12 @@ public class DeadlockRecovery {
         try {
             while (true) {
                 Thread.sleep(intervalMillis);
-                checkOnce();
+                try {
+                    checkOnce();
+                } catch (RuntimeException e) {
+                    // One bad check must not end the thread, or later deadlocks are missed.
+                    System.err.println("Deadlock check failed, will try again: " + e);
+                }
             }
         } catch (InterruptedException e) {
             // stop() was called, so the thread ends here.
@@ -94,7 +98,7 @@ public class DeadlockRecovery {
             lastStopped = NOBODY;
             return OptionalInt.empty();
         }
-        int victim = chooseVictim(stuck, state.allocation());
+        int victim = chooseVictim(stuck, state);
         // If only workers from the last check are left, it is still the same deadlock.
         if (!lastStuck.containsAll(stuck)) {
             deadlocksFound++;
@@ -109,18 +113,16 @@ public class DeadlockRecovery {
         return OptionalInt.of(victim);
     }
 
-    private int chooseVictim(List<Integer> stuck, int[][] allocation) {
+    private int chooseVictim(List<Integer> stuck, Snapshot state) {
         int victim = NOBODY;
-        for (int w : stuck) {
-            boolean holdsSomething = Arrays.stream(allocation[w]).anyMatch(n -> n > 0);
-            if (holdsSomething
-                    && (victim == NOBODY || priorities[w] < priorities[victim])) {
+        for (int w : CycleFinder.inACircle(stuck, state)) {
+            if (victim == NOBODY || priorities[w] < priorities[victim]) {
                 victim = w;
             }
         }
         if (victim == NOBODY) {
-            throw new IllegalStateException(
-                    "workers " + stuck + " are stuck but hold nothing, so a request is too big");
+            throw new IllegalStateException("workers " + stuck
+                    + " are stuck but not in a circle, so a request is too big");
         }
         return victim;
     }

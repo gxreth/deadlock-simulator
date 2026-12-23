@@ -37,6 +37,19 @@ final class States {
                 new int[][] {{1, 0}, {0, 1}, {0, 0}});
     }
 
+    /** The same state after one worker was stopped and gave everything back. */
+    static Snapshot without(Snapshot state, int worker) {
+        int[] free = state.available();
+        int[][] allocation = state.allocation();
+        int[][] waiting = state.waiting();
+        for (int r = 0; r < free.length; r++) {
+            free[r] += allocation[worker][r];
+        }
+        allocation[worker] = new int[free.length];
+        waiting[worker] = new int[free.length];
+        return of(free, allocation, waiting);
+    }
+
     /** A small legal state: nobody holds and wants more than exists in total. */
     static Snapshot random(Random random) {
         int workers = 1 + random.nextInt(5);

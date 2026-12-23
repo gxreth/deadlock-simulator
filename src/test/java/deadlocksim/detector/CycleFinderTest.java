@@ -33,6 +33,15 @@ class CycleFinderTest {
     }
 
     @Test
+    void theDeadlockCircleIgnoresAFakeDeadlock() {
+        Snapshot fake = States.circleWithoutDeadlock();
+        assertFalse(CycleFinder.findCycle(fake).isEmpty());
+        assertEquals(List.of(), CycleFinder.findDeadlockCycle(fake));
+        assertEquals(List.of(0, 1, 2, 3, 4),
+                CycleFinder.findDeadlockCycle(States.philosophers(5)));
+    }
+
+    @Test
     void noWorkersMeansNoCircle() {
         assertEquals(List.of(),
                 CycleFinder.findCycle(States.of(new int[0], new int[0][0], new int[0][0])));
@@ -44,9 +53,10 @@ class CycleFinderTest {
         for (int i = 0; i < 20_000; i++) {
             Snapshot state = States.random(random);
             List<Integer> cycle = CycleFinder.findCycle(state);
-            if (!new ReductionDetector().findDeadlocked(state).isEmpty()) {
-                assertFalse(cycle.isEmpty(), "no circle in state " + i);
-            }
+            List<Integer> stuck = new ReductionDetector().findDeadlocked(state);
+            List<Integer> real = CycleFinder.findDeadlockCycle(state);
+            assertEquals(stuck.isEmpty(), real.isEmpty(), "wrong answer in state " + i);
+            assertTrue(stuck.containsAll(real), "circle has a free worker in state " + i);
             List<List<Integer>> arrows = CycleFinder.arrows(state);
             for (int k = 0; k < cycle.size(); k++) {
                 int next = cycle.get((k + 1) % cycle.size());

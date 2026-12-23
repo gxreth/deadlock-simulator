@@ -12,7 +12,7 @@ import java.util.List;
  * run short and B holds some of it. The arrows are searched depth first.
  *
  * <p>When a resource has several copies, a circle alone does not prove a deadlock. Use
- * {@link ReductionDetector} to confirm it.
+ * {@link #findDeadlockCycle} to get only circles that are real deadlocks.
  */
 public final class CycleFinder {
 
@@ -28,7 +28,43 @@ public final class CycleFinder {
      * [0, 1, 2] means P0 waits for P1, P1 waits for P2 and P2 waits for P0.
      */
     public static List<Integer> findCycle(Snapshot state) {
-        List<List<Integer>> arrows = arrows(state);
+        return findCycle(arrows(state));
+    }
+
+    /** Like findCycle, but only returns a circle if its workers are really stuck forever. */
+    public static List<Integer> findDeadlockCycle(Snapshot state) {
+        return findCycle(arrowsBetween(new ReductionDetector().findDeadlocked(state), state));
+    }
+
+    /** Returns the stuck workers who are in a circle, leaving out those only queued behind one. */
+    static List<Integer> inACircle(List<Integer> stuck, Snapshot state) {
+        List<List<Integer>> arrows = arrowsBetween(stuck, state);
+        List<Integer> result = new ArrayList<>();
+        for (int worker : stuck) {
+            if (canReachItself(worker, arrows)) {
+                result.add(worker);
+            }
+        }
+        return result;
+    }
+
+    private static boolean canReachItself(int start, List<List<Integer>> arrows) {
+        boolean[] seen = new boolean[arrows.size()];
+        List<Integer> toVisit = new ArrayList<>(arrows.get(start));
+        while (!toVisit.isEmpty()) {
+            int worker = toVisit.remove(toVisit.size() - 1);
+            if (worker == start) {
+                return true;
+            }
+            if (!seen[worker]) {
+                seen[worker] = true;
+                toVisit.addAll(arrows.get(worker));
+            }
+        }
+        return false;
+    }
+
+    private static List<Integer> findCycle(List<List<Integer>> arrows) {
         Mark[] marks = new Mark[arrows.size()];
         Arrays.fill(marks, Mark.NEW);
         for (int worker = 0; worker < marks.length; worker++) {
@@ -56,6 +92,19 @@ public final class CycleFinder {
                 }
             }
             arrows.add(targets);
+        }
+        return arrows;
+    }
+
+    /** The same arrows, keeping only those that start and end at one of the given workers. */
+    private static List<List<Integer>> arrowsBetween(List<Integer> workers, Snapshot state) {
+        List<List<Integer>> arrows = arrows(state);
+        for (int a = 0; a < arrows.size(); a++) {
+            if (workers.contains(a)) {
+                arrows.get(a).retainAll(workers);
+            } else {
+                arrows.get(a).clear();
+            }
         }
         return arrows;
     }
