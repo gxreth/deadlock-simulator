@@ -9,6 +9,10 @@ JDK 17 or newer and Maven 3.9.
     java -jar target/deadlock-simulator-0.1.0.jar 9000   # another port
 
     curl http://localhost:8080/health
+    curl -X POST http://localhost:8080/simulations -d '{"scenario":"philosophers","strategy":"none"}'
+
+Scenarios: philosophers, textbook1. Strategies: none, ordering, banker, detect.
+Runs are fake until the real workers are joined in.
 
 ## Packages (src/main/java/deadlocksim)
 | Package    | Contents                               | Owner                      |
