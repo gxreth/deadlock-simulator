@@ -1,0 +1,25 @@
+# Deadlock Simulator (Project 53)
+
+## Requirements
+JDK 17 or newer and Maven 3.9.
+
+## Build, test and run
+    mvn package
+    java -jar target/deadlock-simulator-0.1.0.jar        # port 8080
+    java -jar target/deadlock-simulator-0.1.0.jar 9000   # another port
+
+    curl http://localhost:8080/health
+
+## Packages (src/main/java/deadlocksim)
+| Package    | Contents                               | Owner                      |
+|------------|----------------------------------------|----------------------------|
+| allocator  | Shared store of resources              | Stephen                    |
+| strategies | None, ordering, Banker                 | Dampare, Emmanuel          |
+| detector   | Finding and breaking deadlocks         | Abdul                      |
+| process    | Workers and runs                       | Michael                    |
+| scenarios  | Built-in and file scenarios            | Michael                    |
+| ui         | Console commands and live view         | Richmond                   |
+| metrics    | Numbers and comparison                 | Justin                     |
+| api        | Web API                                | Gareth                     |
+
+Add tests under src/test/java. Merge only when `mvn package` passes.
