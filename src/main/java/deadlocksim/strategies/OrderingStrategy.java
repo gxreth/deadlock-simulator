@@ -16,7 +16,7 @@ public class OrderingStrategy extends NoneStrategy {
         }
         for (int r = 0; r <= highest; r++) {
             if (request[r] > 0) {
-                throw new IllegalStateException("P" + worker + " broke the resource order");
+                throw new IllegalArgumentException("P" + worker + " broke the resource order");
             }
         }
         return super.canGrant(state, worker, request);
