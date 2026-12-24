@@ -34,14 +34,14 @@ class StrategyTest {
     @Test
     void orderingRejectsALowerNumber() {
         Snapshot state = state(new int[] {1, 1}, new int[] {0, 1});
-        assertThrows(IllegalStateException.class,
+        assertThrows(IllegalArgumentException.class,
                 () -> ordering.canGrant(state, 0, new int[] {1, 0}));
     }
 
     @Test
     void orderingRejectsMoreOfAHeldType() {
         Snapshot state = state(new int[] {1, 1}, new int[] {1, 0});
-        assertThrows(IllegalStateException.class,
+        assertThrows(IllegalArgumentException.class,
                 () -> ordering.canGrant(state, 0, new int[] {1, 0}));
     }
 }
