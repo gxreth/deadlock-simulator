@@ -1,6 +1,7 @@
 package deadlocksim.allocator;
 
 import deadlocksim.scenarios.Scenario;
+import deadlocksim.strategies.BankerStrategy;
 import deadlocksim.strategies.NoneStrategy;
 import deadlocksim.strategies.OrderingStrategy;
 import deadlocksim.strategies.Strategy;
@@ -26,8 +27,7 @@ public final class ResourceStores {
             // Detect grants like None; the detector breaks any deadlock afterwards.
             case NONE, DETECT -> new NoneStrategy();
             case ORDERING -> new OrderingStrategy();
-            // Replace with Emmanuel's strategy when it is merged.
-            case BANKER -> throw new IllegalArgumentException("Banker is not ready yet");
+            case BANKER -> new BankerStrategy();
         };
     }
 }
