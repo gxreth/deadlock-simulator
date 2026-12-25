@@ -34,7 +34,11 @@ public class WorkerSimulation implements Simulation {
         unfinished = new AtomicInteger(count);
 
         for (int i = 0; i < count; i++) {
-            Worker worker = new Worker(i, scenario.steps().get(i), store, workMillis);
+            List<Step> steps = scenario.steps().get(i);
+            if (strategy == StrategyType.ORDERING) {
+                steps = OrderedSteps.of(steps, scenario.totals().length);
+            }
+            Worker worker = new Worker(i, steps, store, workMillis);
             Thread thread = new Thread(() -> runWorker(worker), "worker-P" + i);
             thread.setDaemon(true);
             workers.add(worker);
