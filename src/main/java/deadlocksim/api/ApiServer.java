@@ -9,13 +9,13 @@ import com.google.gson.JsonParser;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import deadlocksim.allocator.Snapshot;
-import deadlocksim.api.fake.FakeSafetyChecker;
 import deadlocksim.api.fake.FakeScenarioLoader;
 import deadlocksim.api.fake.FakeSimulationFactory;
 import deadlocksim.process.Simulation;
 import deadlocksim.process.SimulationFactory;
 import deadlocksim.scenarios.Scenario;
 import deadlocksim.scenarios.ScenarioLoader;
+import deadlocksim.strategies.Banker;
 import deadlocksim.strategies.SafetyChecker;
 import deadlocksim.strategies.SafetyResult;
 import deadlocksim.strategies.StrategyType;
@@ -323,7 +323,7 @@ public class ApiServer {
         int port = args.length > 0 ? Integer.parseInt(args[0]) : 8080;
         // Swap the fakes for the real classes when they are ready.
         ApiServer api = new ApiServer(port, new FakeScenarioLoader(),
-                new FakeSimulationFactory(), new FakeSafetyChecker());
+                new FakeSimulationFactory(), Banker::check);
         api.start();
         System.out.println("API running on http://localhost:" + api.port());
     }

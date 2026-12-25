@@ -16,7 +16,9 @@ JDK 17 or newer and Maven 3.9.
     curl -X POST http://localhost:8080/simulations/ID/stop
     curl -X POST http://localhost:8080/banker/check -d '{"allocation":[[0,1],[2,0]],"need":[[1,0],[0,1]],"available":[1,1]}'
 
-The safety check is also a placeholder for now: it always answers safe.
+Run the Banker's check on its own, with no threads:
+
+    java -cp target/deadlock-simulator-0.1.0.jar deadlocksim.strategies.BankerCheck textbook1
 
 Scenarios: philosophers, textbook1. Strategies: none, ordering, banker, detect.
 Runs are fake until the real workers are joined in.
