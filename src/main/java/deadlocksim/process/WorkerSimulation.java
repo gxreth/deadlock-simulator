@@ -7,6 +7,7 @@ import deadlocksim.detector.ReductionDetector;
 import deadlocksim.metrics.RunStats;
 import deadlocksim.scenarios.Scenario;
 import deadlocksim.strategies.StrategyType;
+import deadlocksim.strategies.Watchdog;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -16,12 +17,14 @@ public class WorkerSimulation implements Simulation {
 
     private static final long CHECK_MILLIS = 500;
     private static final long JOIN_MILLIS = 1000;
+    private static final long STUCK_MILLIS = 3000;
 
     private final ResourceStore store;
     private final List<Worker> workers = new ArrayList<>();
     private final List<Thread> threads = new ArrayList<>();
     private final DeadlockRecovery recovery; // null unless the strategy is DETECT
     private final AtomicInteger unfinished;
+    private Thread watchdog; // null when the strategy is DETECT
 
     private boolean started;
     private volatile long startNanos;
@@ -49,6 +52,12 @@ public class WorkerSimulation implements Simulation {
                 ? new DeadlockRecovery(store::snapshot, new ReductionDetector(),
                 scenario.priorities(), w -> threads.get(w).interrupt(), CHECK_MILLIS)
                 : null;
+
+        if (strategy != StrategyType.DETECT) {
+            watchdog = new Thread(new Watchdog(store::snapshot, this::isDone,
+                    STUCK_MILLIS, System.out::println), "watchdog");
+            watchdog.setDaemon(true);
+        }
     }
 
     private void runWorker(Worker worker) {
@@ -60,6 +69,9 @@ public class WorkerSimulation implements Simulation {
                 endNanos = System.nanoTime();
                 if (recovery != null) {
                     recovery.stop();
+                }
+                if (watchdog != null) {
+                    watchdog.interrupt();
                 }
             }
         }
@@ -77,12 +89,24 @@ public class WorkerSimulation implements Simulation {
             recovery.start();
         }
         threads.forEach(Thread::start);
+        if (watchdog != null) {
+            watchdog.start();
+        }
+    }
+
+    private boolean isDone(int w) {
+        Worker.State state = workers.get(w).state();
+        return state != Worker.State.READY && state != Worker.State.RUNNING
+                && state != Worker.State.WAITING;
     }
 
     @Override
     public synchronized void stop() {
         if (recovery != null) {
             recovery.stop();
+        }
+        if (watchdog != null) {
+            watchdog.interrupt();
         }
         threads.forEach(Thread::interrupt);
         try {
