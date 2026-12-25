@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import deadlocksim.allocator.ResourceStores;
 import deadlocksim.scenarios.BuiltInScenarioLoader;
 import deadlocksim.scenarios.Scenario;
 import deadlocksim.strategies.StrategyType;
@@ -20,7 +21,7 @@ class WorkerSimulationTest {
     private Simulation start(String name, StrategyType strategy) {
         Scenario scenario = loader.load(name);
         Simulation simulation =
-                new WorkerSimulationFactory(StoreBuilder::build).create(scenario, strategy);
+                new WorkerSimulationFactory(ResourceStores::create).create(scenario, strategy);
         simulation.start();
         return simulation;
     }
