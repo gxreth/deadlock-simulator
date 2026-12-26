@@ -97,9 +97,10 @@ public class ConsoleApp {
     }
 
     public static void main(String[] args) throws IOException, InterruptedException {
-        // Swap the stand-ins for the real classes when they are ready.
+     
         new ConsoleApp(new FileScenarioLoader(),
         new WorkerSimulationFactory(ResourceStores::create), Banker::check,
         new BufferedReader(new InputStreamReader(System.in)), System.out, 500).run();
     }
 }
+

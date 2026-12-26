@@ -324,7 +324,7 @@ public class ApiServer {
 
     public static void main(String[] args) throws IOException {
         int port = args.length > 0 ? Integer.parseInt(args[0]) : 8080;
-        // Swap the fakes for the real classes when they are ready.
+        
         ApiServer api = new ApiServer(port, new FileScenarioLoader(),
         new WorkerSimulationFactory(ResourceStores::create), Banker::check);
         api.start();
