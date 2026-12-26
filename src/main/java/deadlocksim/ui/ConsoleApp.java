@@ -1,19 +1,22 @@
 package deadlocksim.ui;
 
-import deadlocksim.api.fake.FakeScenarioLoader;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.PrintStream;
+import java.util.stream.Collectors;
+
+import deadlocksim.allocator.ResourceStores;
 import deadlocksim.process.Simulation;
 import deadlocksim.process.SimulationFactory;
+import deadlocksim.process.WorkerSimulationFactory;
+import deadlocksim.scenarios.FileScenarioLoader;
 import deadlocksim.scenarios.Scenario;
 import deadlocksim.scenarios.ScenarioLoader;
 import deadlocksim.strategies.Banker;
 import deadlocksim.strategies.SafetyChecker;
 import deadlocksim.strategies.SafetyResult;
 import deadlocksim.strategies.StrategyType;
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.PrintStream;
-import java.util.stream.Collectors;
 
 /** The console program: reads commands and shows a live view of each run. */
 public class ConsoleApp {
@@ -95,7 +98,8 @@ public class ConsoleApp {
 
     public static void main(String[] args) throws IOException, InterruptedException {
         // Swap the stand-ins for the real classes when they are ready.
-        new ConsoleApp(new FakeScenarioLoader(), new DemoSimulationFactory(), Banker::check,
-                new BufferedReader(new InputStreamReader(System.in)), System.out, 500).run();
+        new ConsoleApp(new FileScenarioLoader(),
+        new WorkerSimulationFactory(ResourceStores::create), Banker::check,
+        new BufferedReader(new InputStreamReader(System.in)), System.out, 500).run();
     }
 }

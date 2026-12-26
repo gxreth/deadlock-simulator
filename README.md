@@ -21,7 +21,6 @@ Run the Banker's check on its own, with no threads:
     java -cp target/deadlock-simulator-0.1.0.jar deadlocksim.strategies.BankerCheck textbook1
 
 Scenarios: philosophers, textbook1. Strategies: none, ordering, banker, detect.
-Runs are fake until the real workers are joined in.
 
 ## Packages (src/main/java/deadlocksim)
 | Package    | Contents                               | Owner                      |
