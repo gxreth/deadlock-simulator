@@ -1,0 +1,15 @@
+# Two workers take the same two resources in opposite order.
+# This can deadlock with the strategy "none".
+resources 1 1
+
+process 1 max 1 1
+request 1 0
+work
+request 0 1
+work
+
+process 2 max 1 1
+request 0 1
+work
+request 1 0
+work
