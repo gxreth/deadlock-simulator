@@ -20,6 +20,18 @@ Run the Banker's check on its own, with no threads:
 
     java -cp target/deadlock-simulator-0.1.0.jar deadlocksim.strategies.BankerCheck textbook1
 
+Compare the four strategies on one scenario. This runs it several times under each
+strategy, prints one table and saves every run to a CSV file that opens in Excel:
+
+    java -cp target/deadlock-simulator-0.1.0.jar deadlocksim.metrics.CompareApp philosophers --runs 5
+    java -cp target/deadlock-simulator-0.1.0.jar deadlocksim.metrics.CompareApp textbook1 --csv results/textbook1.csv
+
+Options: `--runs N` (default 5), `--timeout MS` (default 6000) and `--csv FILE`
+(default `results/<scenario>.csv`). A run still going after the time limit counts as
+deadlocked, so each None run on philosophers takes the full limit: 5 runs take about
+30 seconds. For None, read the Deadlocked column, because "Avg wait ms" only counts
+requests that were granted.
+
 Scenarios: philosophers, textbook1. Strategies: none, ordering, banker, detect.
 
 ## Packages (src/main/java/deadlocksim)
