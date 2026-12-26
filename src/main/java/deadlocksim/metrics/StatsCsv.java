@@ -21,7 +21,7 @@ public final class StatsCsv {
         StringBuilder csv = new StringBuilder(HEADER).append('\n');
         for (RunResult r : results) {
             RunStats s = r.stats();
-            csv.append(String.format(Locale.ROOT, "%s,%s,%d,%s,%d,%.3f,%.3f,%d,%d%n",
+            csv.append(String.format(Locale.ROOT, "%s,%s,%d,%s,%d,%.3f,%.3f,%d,%d\n",
                     scenario, r.strategy(), r.run(), r.outcome(), r.elapsedMillis(),
                     s.throughput(), s.averageWaitMillis(),
                     s.deadlocksFound(), s.workersStopped()));
