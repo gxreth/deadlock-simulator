@@ -1,24 +1,5 @@
 package deadlocksim.api;
 
-import com.google.gson.Gson;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
-import com.google.gson.JsonParser;
-import com.sun.net.httpserver.HttpExchange;
-import com.sun.net.httpserver.HttpServer;
-import deadlocksim.allocator.Snapshot;
-import deadlocksim.api.fake.FakeScenarioLoader;
-import deadlocksim.api.fake.FakeSimulationFactory;
-import deadlocksim.process.Simulation;
-import deadlocksim.process.SimulationFactory;
-import deadlocksim.scenarios.Scenario;
-import deadlocksim.scenarios.ScenarioLoader;
-import deadlocksim.strategies.Banker;
-import deadlocksim.strategies.SafetyChecker;
-import deadlocksim.strategies.SafetyResult;
-import deadlocksim.strategies.StrategyType;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetAddress;
@@ -33,6 +14,28 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+
+import com.google.gson.Gson;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonParser;
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpServer;
+
+import deadlocksim.allocator.ResourceStores;
+import deadlocksim.allocator.Snapshot;
+import deadlocksim.process.Simulation;
+import deadlocksim.process.SimulationFactory;
+import deadlocksim.process.WorkerSimulationFactory;
+import deadlocksim.scenarios.FileScenarioLoader;
+import deadlocksim.scenarios.Scenario;
+import deadlocksim.scenarios.ScenarioLoader;
+import deadlocksim.strategies.Banker;
+import deadlocksim.strategies.SafetyChecker;
+import deadlocksim.strategies.SafetyResult;
+import deadlocksim.strategies.StrategyType;
 
 /** Web API for starting runs and reading results. Listens on this machine only. */
 public class ApiServer {
@@ -321,9 +324,9 @@ public class ApiServer {
 
     public static void main(String[] args) throws IOException {
         int port = args.length > 0 ? Integer.parseInt(args[0]) : 8080;
-        // Swap the fakes for the real classes when they are ready.
-        ApiServer api = new ApiServer(port, new FakeScenarioLoader(),
-                new FakeSimulationFactory(), Banker::check);
+        
+        ApiServer api = new ApiServer(port, new FileScenarioLoader(),
+        new WorkerSimulationFactory(ResourceStores::create), Banker::check);
         api.start();
         System.out.println("API running on http://localhost:" + api.port());
     }
