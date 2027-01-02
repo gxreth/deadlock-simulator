@@ -29,7 +29,7 @@ import deadlocksim.allocator.Snapshot;
 import deadlocksim.process.Simulation;
 import deadlocksim.process.SimulationFactory;
 import deadlocksim.process.WorkerSimulationFactory;
-import deadlocksim.scenarios.FileScenarioLoader;
+import deadlocksim.scenarios.RandomScenarioLoader;
 import deadlocksim.scenarios.Scenario;
 import deadlocksim.scenarios.ScenarioLoader;
 import deadlocksim.strategies.Banker;
@@ -325,7 +325,7 @@ public class ApiServer {
     public static void main(String[] args) throws IOException {
         int port = args.length > 0 ? Integer.parseInt(args[0]) : 8080;
         
-        ApiServer api = new ApiServer(port, new FileScenarioLoader(),
+        ApiServer api = new ApiServer(port, new RandomScenarioLoader(),
         new WorkerSimulationFactory(ResourceStores::create), Banker::check);
         api.start();
         System.out.println("API running on http://localhost:" + api.port());

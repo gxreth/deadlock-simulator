@@ -10,7 +10,7 @@ import deadlocksim.allocator.ResourceStores;
 import deadlocksim.process.Simulation;
 import deadlocksim.process.SimulationFactory;
 import deadlocksim.process.WorkerSimulationFactory;
-import deadlocksim.scenarios.FileScenarioLoader;
+import deadlocksim.scenarios.RandomScenarioLoader;
 import deadlocksim.scenarios.Scenario;
 import deadlocksim.scenarios.ScenarioLoader;
 import deadlocksim.strategies.Banker;
@@ -98,7 +98,7 @@ public class ConsoleApp {
 
     public static void main(String[] args) throws IOException, InterruptedException {
      
-        new ConsoleApp(new FileScenarioLoader(),
+        new ConsoleApp(new RandomScenarioLoader(),
         new WorkerSimulationFactory(ResourceStores::create), Banker::check,
         new BufferedReader(new InputStreamReader(System.in)), System.out, 500).run();
     }
